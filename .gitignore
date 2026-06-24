@@ -28,5 +28,11 @@ go.work.sum
 .env
 
 # Editor/IDE
-# .idea/
+/.idea/
 # .vscode/
+/.idea/.gitignore
+/.idea/aqi_analyze_service.iml
+/.idea/encodings.xml
+/.idea/go.imports.xml
+/.idea/modules.xml
+/.idea/vcs.xml

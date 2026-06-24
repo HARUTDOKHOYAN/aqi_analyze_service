@@ -1,0 +1,7 @@
+.git
+.idea
+.DS_Store
+*.md
+.env
+.env.*
+!.env.example

@@ -1,0 +1,109 @@
+basePath: /
+definitions:
+  handler.HealthResponse:
+    properties:
+      status:
+        example: ok
+        type: string
+    type: object
+  handler.position:
+    properties:
+      lat:
+        type: number
+      lng:
+        type: number
+    type: object
+  handler.updateAirInfoResponse:
+    properties:
+      position:
+        $ref: '#/definitions/handler.position'
+      results:
+        additionalProperties:
+          $ref: '#/definitions/service.SourceResult'
+        type: object
+      status:
+        type: string
+    type: object
+  service.SourceResult:
+    properties:
+      error:
+        description: populated when Status == "error"
+        type: string
+      status:
+        description: '"ok" | "error"'
+        type: string
+    type: object
+info:
+  contact: {}
+  description: Service that analyzes Air Quality Index data.
+  title: AQI Analyze Service API
+  version: "1.0"
+paths:
+  /api/v1/update_air_info:
+    post:
+      description: Receives device GPS coordinates and refreshes the air-quality,
+        weather and environmental data for that point by fanning out to google_AQI_api_service's
+        ingest endpoints in parallel. Returns an aggregated per-source status.
+      parameters:
+      - description: GPS latitude (-90..90)
+        in: query
+        name: lat
+        required: true
+        type: number
+      - description: GPS longitude (-180..180)
+        in: query
+        name: lng
+        required: true
+        type: number
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: all sources updated
+          schema:
+            $ref: '#/definitions/handler.updateAirInfoResponse'
+        "207":
+          description: some sources updated
+          schema:
+            $ref: '#/definitions/handler.updateAirInfoResponse'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "503":
+          description: no source could be updated
+          schema:
+            $ref: '#/definitions/handler.updateAirInfoResponse'
+      security:
+      - BearerAuth: []
+      summary: Update air info for a GPS position
+      tags:
+      - air-info
+  /health:
+    get:
+      description: Returns the health status of the service
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handler.HealthResponse'
+      summary: Health check
+      tags:
+      - health
+securityDefinitions:
+  BearerAuth:
+    description: Type "Bearer" followed by a space and your JWT, e.g. "Bearer eyJ...".
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"
