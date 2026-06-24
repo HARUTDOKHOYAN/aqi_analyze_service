@@ -1,6 +1,6 @@
 module github.com/HARUTDOKHOYAN/aqi_analyze_service
 
-go 1.26
+go 1.25.0
 
 require (
 	github.com/gin-gonic/gin v1.10.1
